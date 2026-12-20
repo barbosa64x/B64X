@@ -1,0 +1,30 @@
+CACHE MANIFEST
+# B64X by barbosa64x — rev 20261220-113500
+
+index.html
+cache.html
+jb.html
+assets/css/style.css
+assets/js/ui.js
+js/jb.js
+js/core.js
+js/mem.js
+js/int64.js
+js/ps4_offsets.js
+js/rpc_worker.js
+payloads/goldhen.bin
+patches/1100.bin
+patches/1150.bin
+patches/1200.bin
+patches/1250.bin
+patches/1300.bin
+patches/1302.bin
+patches/1350.bin
+patches/1352.bin
+
+NETWORK:
+*
+
+FALLBACK:
+index.html index.html
+jb.html jb.html

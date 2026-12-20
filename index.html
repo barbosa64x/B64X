@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR" manifest="cache.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>B64X // PS4 Host</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script>
+      if (window.applicationCache && window.applicationCache.status === 0) {
+        window.location.replace("cache.html");
+      }
+    </script>
+  </head>
+  <body>
+    <main class="b64x-shell">
+      <section class="b64x-card">
+        <header class="b64x-header">
+          <div class="b64x-brand-wrap">
+            <h1 class="b64x-brand">B64<span>X</span></h1>
+            <p class="b64x-subtitle">PS4 Exploit Host</p>
+          </div>
+          <div id="fw-badge" class="b64x-badge">
+            <span class="b64x-dot"></span>
+            <span>Detectando...</span>
+          </div>
+        </header>
+
+        <div class="b64x-hero">
+          <div class="b64x-orb">
+            <div class="b64x-orb-ring"></div>
+            <div class="b64x-orb-pulse"></div>
+            <div class="b64x-orb-core"></div>
+          </div>
+          <div id="ui-title" class="b64x-status-title">Verificando sistema...</div>
+          <div id="ui-desc" class="b64x-status-desc">Checando firmware e cache offline</div>
+        </div>
+
+        <div class="b64x-progress-wrap">
+          <div id="ui-bar" class="b64x-progress-bar" style="width: 25%"></div>
+        </div>
+
+        <div class="b64x-meta-row">
+          <span id="cache-label">Cache: verificando...</span>
+          <button id="btn-auto-toggle" type="button" class="b64x-pill-toggle is-on">
+            Auto: Ligado
+          </button>
+        </div>
+
+        <pre id="console" class="b64x-console"></pre>
+
+        <div class="b64x-actions">
+          <button id="btn-run" type="button" class="b64x-btn b64x-btn-primary">
+            Executar Agora (X)
+          </button>
+          <a id="btn-log" href="jb.html?log=1" class="b64x-btn">
+            Abrir com Log
+          </a>
+          <button id="btn-cache" type="button" class="b64x-btn">
+            Atualizar Cache
+          </button>
+        </div>
+
+        <p class="b64x-hint">Setas / D-Pad: navegar &middot; X / Enter: selecionar</p>
+      </section>
+
+      <footer class="b64x-footer">
+        <strong>B64X</strong> &middot; by <strong>barbosa64x</strong> &middot; core by mansoor0x
+      </footer>
+    </main>
+
+    <script src="assets/js/ui.js"></script>
+    <script>
+      (function () {
+        var con = document.getElementById("console");
+        var titleEl = document.getElementById("ui-title");
+        var descEl = document.getElementById("ui-desc");
+        var barEl = document.getElementById("ui-bar");
+        var badgeEl = document.getElementById("fw-badge");
+        var cacheLabelEl = document.getElementById("cache-label");
+        var btnRun = document.getElementById("btn-run");
+        var btnLog = document.getElementById("btn-log");
+        var btnCache = document.getElementById("btn-cache");
+        var btnAuto = document.getElementById("btn-auto-toggle");
+
+        var countdownTimer = null;
+        var autoMode = window.B64X.isAutoMode();
+
+        function print(msg, cls) {
+          var span = document.createElement("span");
+          if (cls) span.className = cls;
+          span.textContent = msg + "\n";
+          con.appendChild(span);
+          con.scrollTop = con.scrollHeight;
+        }
+
+        function setHeader(title, desc, pct) {
+          if (titleEl && title) titleEl.textContent = title;
+          if (descEl && desc !== undefined) descEl.textContent = desc;
+          if (barEl && typeof pct === "number") barEl.style.width = pct + "%";
+        }
+
+        function cancelCountdown(reason) {
+          if (countdownTimer !== null) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            if (reason) print(reason, "warn");
+          }
+        }
+
+        function renderAutoToggle() {
+          if (!btnAuto) return;
+          btnAuto.textContent = autoMode ? "Auto: Ligado" : "Auto: Manual";
+          btnAuto.classList.toggle("is-on", autoMode);
+        }
+
+        renderAutoToggle();
+        window.B64X.enableActionNavigation();
+
+        var params = new URLSearchParams(location.search);
+        var forced = params.get("force") === "1";
+        var fw = window.B64X.detectPS4(navigator.userAgent);
+        var supported = forced || fw.supported;
+
+        window.B64X.applyBadge(badgeEl, fw, forced);
+
+        print("firmware: " + (fw.key || "desconhecido"));
+        print("suportado: " + (supported ? "sim" : "nao"), supported ? "ok" : "bad");
+
+        var runSearch = new URLSearchParams(location.search);
+        if (!supported) runSearch.set("force", "1");
+        var target = "jb.html" + (runSearch.toString() ? "?" + runSearch.toString() : "");
+
+        var logSearch = new URLSearchParams(runSearch.toString());
+        logSearch.set("log", "1");
+        if (btnLog) btnLog.href = "jb.html?" + logSearch.toString();
+
+        function go() {
+          cancelCountdown();
+          setHeader("Iniciando B64X...", "Carregando runner do exploit", 100);
+          print("carregando exploit...", "warn");
+          location.replace(target);
+        }
+
+        function scheduleGo(readyMsg) {
+          if (!autoMode) {
+            setHeader("Pronto para iniciar", "Modo manual ativo — clique em Executar Agora", 100);
+            print("modo manual — aguardando acao", "ok");
+            return;
+          }
+          var left = 2;
+          setHeader("Pronto para iniciar", readyMsg + " (" + left + "s)", 92);
+          countdownTimer = setInterval(function () {
+            left--;
+            if (left <= 0) {
+              go();
+            } else {
+              setHeader("Pronto para iniciar", readyMsg + " (" + left + "s)", 96);
+            }
+          }, 1000);
+        }
+
+        if (btnRun) {
+          btnRun.addEventListener("click", go);
+        }
+
+        if (btnLog) {
+          btnLog.addEventListener("click", function () {
+            cancelCountdown();
+          });
+        }
+
+        if (btnAuto) {
+          btnAuto.addEventListener("click", function () {
+            autoMode = !autoMode;
+            window.B64X.setAutoMode(autoMode);
+            renderAutoToggle();
+            if (!autoMode) {
+              cancelCountdown("execucao automatica pausada pelo usuario");
+              setHeader("Modo manual ativado", "Clique em Executar Agora quando quiser", 100);
+            } else if (supported) {
+              scheduleGo("Iniciando automaticamente em");
+            }
+          });
+        }
+
+        if (btnCache) {
+          btnCache.addEventListener("click", function () {
+            cancelCountdown("atualizando cache...");
+            try { sessionStorage.clear(); } catch (e) {}
+            var ac = window.applicationCache;
+            if (ac && typeof ac.update === "function") {
+              try {
+                if (cacheLabelEl) cacheLabelEl.textContent = "Cache: buscando atualizações...";
+                print("verificando atualizacao do cache...", "warn");
+                ac.update();
+                return;
+              } catch (e) {}
+            }
+            location.reload();
+          });
+        }
+
+        function waitForTap(msg, action) {
+          if (msg) print(msg, "warn");
+          function fire(ev) {
+            if (ev && ev.target && ev.target.closest && ev.target.closest(".b64x-actions, .b64x-pill-toggle")) {
+              return;
+            }
+            if (ev && ev.type === "keydown" && ev.key && ev.key !== "Enter" && ev.key !== " ") {
+              return;
+            }
+            window.removeEventListener("click", fire);
+            window.removeEventListener("keydown", fire);
+            action();
+          }
+          window.addEventListener("click", fire);
+          window.addEventListener("keydown", fire);
+        }
+
+        if (!supported) {
+          document.body.classList.add("fail");
+          if (cacheLabelEl) cacheLabelEl.textContent = "Firmware fora da lista padrão";
+          setHeader(
+            fw.key ? "Firmware " + fw.key + " fora da lista" : "Console PS4 não detectado",
+            "Clique em Executar Mesmo Assim ou use Abrir com Log",
+            100
+          );
+          if (btnRun) btnRun.textContent = "Executar Mesmo Assim";
+          print("FIRMWARE NAO SUPORTADO — selecione Executar Mesmo Assim para forcar", "bad");
+          return;
+        }
+
+        var ac = window.applicationCache;
+        if (!ac || !document.documentElement.hasAttribute("manifest")) {
+          if (cacheLabelEl) cacheLabelEl.textContent = "Cache: desativado";
+          scheduleGo("Iniciando em");
+        } else if (!navigator.onLine) {
+          if (cacheLabelEl) cacheLabelEl.textContent = "Cache: modo offline";
+          print("offline — executando do cache", "ok");
+          scheduleGo("Modo offline — iniciando em");
+        } else if (ac.status === ac.IDLE) {
+          if (cacheLabelEl) cacheLabelEl.textContent = "Cache: pronto (offline OK)";
+          print("cache pronto", "ok");
+          scheduleGo("Iniciando em");
+        } else if (ac.status === ac.UPDATEREADY) {
+          try { ac.swapCache(); } catch (e) {}
+          if (cacheLabelEl) cacheLabelEl.textContent = "Cache: atualização pronta";
+          print("atualizacao baixada", "ok");
+          setHeader("Atualização pronta", "Toque ou pressione X para recarregar", 100);
+          waitForTap("UPDATE READY — toque ou pressione X para recarregar", function () {
+            location.reload();
+          });
+        } else {
+          if (cacheLabelEl) cacheLabelEl.textContent = "Cache: verificando...";
+          print("verificando cache...");
+          ac.addEventListener("downloading", function () {
+            cancelCountdown();
+            if (cacheLabelEl) cacheLabelEl.textContent = "Cache: baixando...";
+            setHeader("Instalando cache offline...", "Baixando arquivos para uso sem internet", 20);
+            print("baixando cache offline...");
+          }, false);
+          ac.addEventListener("progress", function (e) {
+            if (e && e.total) {
+              var pct = Math.round((e.loaded / e.total) * 100);
+              if (cacheLabelEl) cacheLabelEl.textContent = "Cache: " + pct + "%";
+              setHeader("Instalando cache offline...", pct + "% concluído", Math.max(15, pct));
+              print("cache " + pct + "%");
+            }
+          }, false);
+          ac.addEventListener("cached", function () {
+            document.body.classList.add("done");
+            if (cacheLabelEl) cacheLabelEl.textContent = "Cache: instalado";
+            setHeader("Cache instalado!", "Clique em Executar Agora ou pressione X", 100);
+            print("cache offline concluido", "ok");
+            waitForTap("CACHED — toque ou pressione X para iniciar", go);
+          }, false);
+          ac.addEventListener("updateready", function () {
+            try { ac.swapCache(); } catch (e) {}
+            document.body.classList.add("done");
+            if (cacheLabelEl) cacheLabelEl.textContent = "Cache: atualização pronta";
+            setHeader("Atualização pronta!", "Toque ou pressione X para recarregar", 100);
+            print("atualizacao baixada", "ok");
+            waitForTap("UPDATE READY — toque ou pressione X para recarregar", function () {
+              location.reload();
+            });
+          }, false);
+          ac.addEventListener("noupdate", function () {
+            if (cacheLabelEl) cacheLabelEl.textContent = "Cache: atualizado";
+            print("cache offline atualizado", "ok");
+            scheduleGo("Iniciando em");
+          }, false);
+          ac.addEventListener("error", function () {
+            if (cacheLabelEl) cacheLabelEl.textContent = "Cache: indisponível";
+            setHeader("Cache indisponível", "Clique em Executar Agora para rodar online", 60);
+            print("cache indisponivel", "warn");
+          }, false);
+          ac.addEventListener("obsolete", function () {
+            if (cacheLabelEl) cacheLabelEl.textContent = "Cache: obsoleto";
+            setHeader("Cache obsoleto", "Clique em Executar Agora para continuar", 60);
+            print("cache obsoleto", "warn");
+          }, false);
+        }
+      })();
+    </script>
+  </body>
+</html>

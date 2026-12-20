@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR" manifest="cache.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>B64X // Instalando Cache</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script>
+      history.replaceState(null, null, "index.html");
+      var histlength = history.length;
+      history.go(-histlength);
+
+      function DLProgress(e) {
+        if (!e || !e.total) return;
+        var pct = Math.round((e.loaded / e.total) * 100);
+        var desc = document.getElementById("msgs");
+        var bar = document.getElementById("cache-bar");
+        if (desc) desc.textContent = "Instalando cache offline... " + pct + "%";
+        if (bar) bar.style.width = pct + "%";
+      }
+
+      function DisplayCacheProgress() {
+        var title = document.getElementById("cache-title");
+        var desc = document.getElementById("msgs");
+        var bar = document.getElementById("cache-bar");
+        document.body.classList.add("done");
+        if (bar) bar.style.width = "100%";
+        setTimeout(function () {
+          if (title) title.textContent = "Cache Concluído!";
+          if (desc) desc.textContent = "B64X pronto para uso offline";
+        }, 1200);
+        setTimeout(function () {
+          location.reload();
+        }, 2500);
+      }
+
+      if (window.applicationCache) {
+        window.applicationCache.addEventListener("progress", DLProgress, false);
+        window.applicationCache.oncached = DisplayCacheProgress;
+        window.applicationCache.onupdateready = DisplayCacheProgress;
+      }
+    </script>
+  </head>
+  <body>
+    <main class="b64x-shell">
+      <section class="b64x-card">
+        <header class="b64x-header">
+          <div class="b64x-brand-wrap">
+            <h1 class="b64x-brand">B64<span>X</span></h1>
+            <p class="b64x-subtitle">Cache Offline</p>
+          </div>
+          <div class="b64x-badge">
+            <span class="b64x-dot"></span>
+            <span>AppCache</span>
+          </div>
+        </header>
+
+        <div class="b64x-hero">
+          <div class="b64x-orb">
+            <div class="b64x-orb-ring"></div>
+            <div class="b64x-orb-pulse"></div>
+            <div class="b64x-orb-core"></div>
+          </div>
+          <div id="cache-title" class="b64x-status-title">Preparando B64X Offline</div>
+          <div id="msgs" class="b64x-status-desc">Iniciando download dos arquivos...</div>
+        </div>
+
+        <div class="b64x-progress-wrap">
+          <div id="cache-bar" class="b64x-progress-bar" style="width: 10%"></div>
+        </div>
+      </section>
+
+      <footer class="b64x-footer">
+        <strong>B64X</strong> &middot; by <strong>barbosa64x</strong> &middot; core by mansoor0x
+      </footer>
+    </main>
+  </body>
+</html>

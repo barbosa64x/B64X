@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" manifest="cache.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>B64X // PS4 Exploit</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <main class="b64x-shell">
+      <section class="b64x-card">
+        <header class="b64x-header">
+          <div class="b64x-brand-wrap">
+            <h1 class="b64x-brand">B64<span>X</span></h1>
+            <p class="b64x-subtitle">PS4 Jailbreak + GoldHEN</p>
+          </div>
+          <div id="fw-badge" class="b64x-badge">
+            <span class="b64x-dot"></span>
+            <span>Carregando...</span>
+          </div>
+        </header>
+
+        <div class="b64x-hero">
+          <div class="b64x-orb">
+            <div class="b64x-orb-ring"></div>
+            <div class="b64x-orb-pulse"></div>
+            <div class="b64x-orb-core"></div>
+          </div>
+          <div id="ui-title" class="b64x-status-title">Inicializando B64X...</div>
+          <div id="ui-desc" class="b64x-status-desc">Preparando estágio WebKit</div>
+        </div>
+
+        <div class="b64x-progress-wrap">
+          <div id="ui-bar" class="b64x-progress-bar" style="width: 10%"></div>
+        </div>
+
+        <div class="b64x-meta-row">
+          <span id="ui-stage-label">Etapa 1 de 4</span>
+          <span id="ui-timer">0.0s</span>
+        </div>
+
+        <div class="b64x-steps">
+          <div id="step-webkit" class="b64x-step active">1. WebKit</div>
+          <div id="step-mem" class="b64x-step">2. Memória</div>
+          <div id="step-kernel" class="b64x-step">3. Kernel</div>
+          <div id="step-payload" class="b64x-step">4. GoldHEN</div>
+        </div>
+
+        <div class="b64x-actions">
+          <a href="jb.html" class="b64x-btn b64x-btn-primary">Tentar Novamente</a>
+          <a href="jb.html?log=1" class="b64x-btn">Modo Log</a>
+          <a href="index.html?auto=0" class="b64x-btn">Início</a>
+        </div>
+
+        <p class="b64x-hint">Setas: navegar &middot; L: log &middot; R: reiniciar &middot; H: início</p>
+      </section>
+
+      <footer class="b64x-footer">
+        <strong>B64X</strong> &middot; by <strong>barbosa64x</strong> &middot; core by mansoor0x
+      </footer>
+    </main>
+
+    <div id="wrap">
+      <div class="b64x-log-bar">
+        <div id="state">B64X // Log de Execução</div>
+        <div class="b64x-actions">
+          <button id="btn-copy-log" type="button" class="b64x-btn b64x-btn-primary">Copiar Log</button>
+          <a href="jb.html" class="b64x-btn">Visual Padrão</a>
+          <a href="index.html?auto=0" class="b64x-btn">Início</a>
+        </div>
+      </div>
+      <div id="out"></div>
+    </div>
+
+    <script src="assets/js/ui.js"></script>
+    <script>
+      if (window.B64X) window.B64X.initRunnerUI();
+    </script>
+    <script type="module">
+      import "./js/jb.js";
+    </script>
+  </body>
+</html>
