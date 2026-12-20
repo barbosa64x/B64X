@@ -1,20 +1,43 @@
+/* =========================================================
+   B64X — PS4 Exploit Host
+   Industrial / editorial dark UI (no AI slop)
+   100% offline · system fonts only · no backdrop-filter
+   ========================================================= */
+
 :root {
-  --bg: #06090f;
-  --bg-radial-a: rgba(14, 165, 233, 0.14);
-  --bg-radial-b: rgba(16, 185, 129, 0.10);
-  --card: rgba(13, 20, 34, 0.92);
-  --card-border: rgba(148, 163, 184, 0.16);
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --dim: #64748b;
-  --accent: #38bdf8;
-  --ok: #10b981;
-  --warn: #f59e0b;
-  --fail: #ef4444;
-  --radius: 22px;
+  /* Layered solid surfaces */
+  --bg: #0a0c10;
+  --surface-1: #11141b;
+  --surface-2: #181c26;
+  --surface-3: #1f2430;
+
+  /* Hairline borders */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* Text hierarchy */
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --dim: #71717a;
+
+  /* State accents — one each, used sparingly */
+  --accent: #5b91f5;   /* in-progress (blue) */
+  --warn: #f5a623;     /* in-progress / attention (amber) */
+  --ok: #10b981;       /* success only */
+  --fail: #ef4444;     /* failure only */
+
+  /* Primary action = ice white */
+  --primary: #f4f4f5;
+  --primary-ink: #0a0c10;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
 * {
@@ -43,348 +66,228 @@ body {
   overflow-x: hidden;
 }
 
+/* Quiet structural backdrop — flat grid, no glow */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   background-image:
-    radial-gradient(circle at 18% 20%, var(--bg-radial-a), transparent 45%),
-    radial-gradient(circle at 82% 80%, var(--bg-radial-b), transparent 45%);
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
   pointer-events: none;
   z-index: 0;
 }
 
+/* Mono numerals everywhere they appear */
+.mono,
+.b64x-subtitle,
+.b64x-badge,
+.b64x-meta-row,
+.b64x-console,
+.b64x-step,
+#ui-timer,
+#state,
+#out {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------
+   Shell + card
+   --------------------------------------------------------- */
 .b64x-shell {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 520px;
+  max-width: 480px;
 }
 
 .b64x-card {
-  background: var(--card);
-  border: 1px solid var(--card-border);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 28px 26px 24px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  transition: border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  padding: 22px 22px 20px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
 }
 
-body.done .b64x-card {
-  border-color: rgba(16, 185, 129, 0.45);
-  box-shadow: 0 24px 64px rgba(16, 185, 129, 0.16);
+/* State edge — a single thin top rule, no colored glow */
+.b64x-card {
+  position: relative;
+  overflow: hidden;
 }
-
-body.fail .b64x-card {
-  border-color: rgba(239, 68, 68, 0.45);
-  box-shadow: 0 24px 64px rgba(239, 68, 68, 0.16);
+.b64x-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.9;
 }
+body.done .b64x-card::before { background: var(--ok); }
+body.fail .b64x-card::before { background: var(--fail); }
 
+/* ---------------------------------------------------------
+   Header
+   --------------------------------------------------------- */
 .b64x-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 24px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
 
 .b64x-brand-wrap {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .b64x-brand {
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1.1;
-  color: #f8fafc;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--text);
 }
 
 .b64x-brand span {
-  color: var(--accent);
-}
-
-body.done .b64x-brand span {
-  color: var(--ok);
-}
-
-body.fail .b64x-brand span {
-  color: var(--fail);
+  color: var(--dim);
+  font-weight: 650;
 }
 
 .b64x-subtitle {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--dim);
 }
 
+/* Badge — flat chip with square-ish corners */
 .b64x-badge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 11px;
-  border-radius: 999px;
+  padding: 5px 9px;
+  border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
   white-space: nowrap;
 }
 
-.b64x-badge.ok {
-  background: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: var(--ok);
+.b64x-badge .b64x-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--dim);
 }
 
-.b64x-badge.warn {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.35);
-  color: var(--warn);
-}
+.b64x-badge.ok { color: var(--ok); border-color: rgba(16, 185, 129, 0.35); }
+.b64x-badge.ok .b64x-dot { background: var(--ok); }
 
-.b64x-badge.bad {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.35);
-  color: var(--fail);
-}
+.b64x-badge.warn { color: var(--warn); border-color: rgba(245, 166, 35, 0.35); }
+.b64x-badge.warn .b64x-dot { background: var(--warn); }
 
-.b64x-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
+.b64x-badge.bad { color: var(--fail); border-color: rgba(239, 68, 68, 0.35); }
+.b64x-badge.bad .b64x-dot { background: var(--fail); }
 
-/* Orb / Core Indicator */
+/* ---------------------------------------------------------
+   Status block (replaces spinning orb)
+   Flat LED indicator + readout
+   --------------------------------------------------------- */
 .b64x-hero {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  padding: 8px 0 20px;
+  gap: 14px;
+  padding: 2px 0 18px;
 }
 
 .b64x-orb {
   position: relative;
-  width: 84px;
-  height: 84px;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
 }
 
-.b64x-orb-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(56, 189, 248, 0.22);
-  border-top-color: var(--accent);
-  animation: b64x-spin 0.9s linear infinite;
-}
-
-.b64x-orb-pulse {
-  position: absolute;
-  inset: 12px;
-  border-radius: 50%;
-  border: 2px solid rgba(56, 189, 248, 0.45);
-  animation: b64x-pulse 2s ease-in-out infinite;
-}
+/* Hollow out legacy orb sub-elements, keep one as the LED */
+.b64x-orb-ring { display: none; }
+.b64x-orb-pulse { display: none; }
 
 .b64x-orb-core {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
   background: var(--accent);
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.55);
-  transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  animation: b64x-breathe 1.6s var(--ease) infinite;
 }
 
-body.done .b64x-orb-ring {
-  animation: none;
-  border-color: var(--ok);
-}
+body.done .b64x-orb-core { background: var(--ok); animation: none; }
+body.fail .b64x-orb-core { background: var(--fail); animation: none; }
 
-body.done .b64x-orb-pulse {
-  animation: none;
-  border-color: rgba(16, 185, 129, 0.45);
-}
-
-body.done .b64x-orb-core {
-  background: var(--ok);
-  box-shadow: 0 0 24px rgba(16, 185, 129, 0.65);
-}
-
-body.fail .b64x-orb-ring {
-  animation: none;
-  border-color: var(--fail);
-}
-
-body.fail .b64x-orb-pulse {
-  animation: none;
-  border-color: rgba(239, 68, 68, 0.45);
-}
-
-body.fail .b64x-orb-core {
-  background: var(--fail);
-  box-shadow: 0 0 24px rgba(239, 68, 68, 0.65);
+.b64x-hero-text {
+  min-width: 0;
+  flex: 1;
 }
 
 .b64x-status-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #f8fafc;
-  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  margin-bottom: 3px;
 }
 
 .b64x-status-desc {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 11.5px;
+  line-height: 1.45;
   color: var(--muted);
-  min-height: 18px;
+  min-height: 16px;
 }
 
-body.fail .b64x-status-desc {
-  color: #fca5a5;
-}
+body.fail .b64x-status-desc { color: #fca5a5; }
 
-/* Progress bar */
+/* ---------------------------------------------------------
+   Progress bar — thin, flat
+   --------------------------------------------------------- */
 .b64x-progress-wrap {
   width: 100%;
-  height: 7px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.14);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
   overflow: hidden;
-  margin: 16px 0 18px;
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
 }
 
 .b64x-progress-bar {
   height: 100%;
   width: 0%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #0284c7, var(--accent));
-  transition: width 0.35s var(--ease), background 0.35s var(--ease);
+  background: var(--accent);
+  transition: width 0.4s var(--ease), background-color 0.3s var(--ease);
 }
 
-body.done .b64x-progress-bar {
-  width: 100%;
-  background: var(--ok);
-}
+body.done .b64x-progress-bar { background: var(--ok); }
+body.fail .b64x-progress-bar { background: var(--fail); }
 
-body.fail .b64x-progress-bar {
-  background: var(--fail);
-}
-
-/* Stepper */
-.b64x-steps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.b64x-step {
-  padding: 9px 6px;
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  background: rgba(15, 23, 42, 0.65);
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--dim);
-  transition: all 0.25s var(--ease);
-}
-
-.b64x-step.active {
-  border-color: rgba(56, 189, 248, 0.45);
-  background: rgba(56, 189, 248, 0.1);
-  color: #e0f2fe;
-}
-
-.b64x-step.done {
-  border-color: rgba(16, 185, 129, 0.4);
-  background: rgba(16, 185, 129, 0.1);
-  color: var(--ok);
-}
-
-.b64x-step.fail {
-  border-color: rgba(239, 68, 68, 0.45);
-  background: rgba(239, 68, 68, 0.12);
-  color: #fca5a5;
-}
-
-/* Terminal / Mini log */
-.b64x-console {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.55;
-  background: rgba(2, 6, 14, 0.8);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  border-radius: 12px;
-  padding: 12px 14px;
-  max-height: 180px;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
-  color: var(--muted);
-  margin-bottom: 16px;
-}
-
-/* Actions (DualShock friendly) */
-.b64x-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-}
-
-.b64x-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  background: rgba(30, 41, 59, 0.7);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
-}
-
-.b64x-btn:hover,
-.b64x-btn:focus,
-.b64x-btn:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  background: rgba(56, 189, 248, 0.16);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
-  transform: translateY(-1px);
-}
-
-.b64x-btn-primary {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: rgba(56, 189, 248, 0.45);
-  color: #f0f9ff;
-}
-
-.b64x-btn-primary:hover,
-.b64x-btn-primary:focus,
-.b64x-btn-primary:focus-visible {
-  background: rgba(56, 189, 248, 0.28);
-}
-
+/* ---------------------------------------------------------
+   Meta row
+   --------------------------------------------------------- */
 .b64x-meta-row {
   display: flex;
   align-items: center;
@@ -393,51 +296,217 @@ body.fail .b64x-progress-bar {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--dim);
-  margin: -10px 0 14px;
+  margin-bottom: 16px;
 }
 
+#ui-timer { color: var(--muted); }
+
+/* Auto toggle — discreet switch control */
 .b64x-pill-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  background: rgba(15, 23, 42, 0.7);
+  gap: 7px;
+  padding: 5px 10px 5px 9px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+  transition: border-color 0.18s, color 0.18s, background-color 0.18s;
 }
 
-.b64x-pill-toggle:hover,
-.b64x-pill-toggle:focus,
-.b64x-pill-toggle:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  color: var(--text);
+.b64x-pill-toggle::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--dim);
+  transition: background-color 0.18s;
 }
 
 .b64x-pill-toggle.is-on {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+.b64x-pill-toggle.is-on::before { background: var(--ok); }
+
+.b64x-pill-toggle:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.b64x-pill-toggle:focus,
+.b64x-pill-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------
+   Stepper (jb.html)
+   --------------------------------------------------------- */
+.b64x-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.b64x-step {
+  padding: 10px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  color: var(--dim);
+  transition: border-color 0.22s, color 0.22s, background-color 0.22s;
+}
+
+.b64x-step.active {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.b64x-step.done {
   border-color: rgba(16, 185, 129, 0.4);
   color: var(--ok);
 }
 
-.b64x-hint {
-  margin-top: 12px;
-  text-align: center;
+.b64x-step.fail {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+/* ---------------------------------------------------------
+   Console / mini log (index.html)
+   --------------------------------------------------------- */
+.b64x-console {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  max-height: 168px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.b64x-console:empty { display: none; }
+
+/* ---------------------------------------------------------
+   Actions
+   Primary = full width; secondaries = symmetric grid
+   --------------------------------------------------------- */
+.b64x-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.b64x-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s, border-color 0.16s, transform 0.12s;
+}
+
+.b64x-btn:hover {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+}
+
+.b64x-btn:active { transform: translateY(1px); }
+
+/* Primary spans the full action row */
+.b64x-btn-primary {
+  grid-column: 1 / -1;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+  font-weight: 650;
+}
+
+.b64x-btn-primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+/* Crisp controller/keyboard focus — sharp ring, no blur */
+.b64x-btn:focus,
+.b64x-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  background: var(--surface-3);
+}
+.b64x-btn-primary:focus,
+.b64x-btn-primary:focus-visible {
+  outline-color: #ffffff;
+  background: #ffffff;
+}
+
+/* Keyboard hint badges */
+.b64x-hint {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   color: var(--dim);
 }
 
+.b64x-hint kbd {
+  display: inline-flex;
+  align-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* ---------------------------------------------------------
+   Footer
+   --------------------------------------------------------- */
 .b64x-footer {
   margin-top: 16px;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
   color: var(--dim);
 }
 
@@ -446,18 +515,20 @@ body.fail .b64x-progress-bar {
   font-weight: 600;
 }
 
-/* Status text colors */
-.ok { color: var(--ok); }
-.bad { color: var(--fail); }
+/* ---------------------------------------------------------
+   Inline status text colors (console spans / jb)
+   --------------------------------------------------------- */
+.ok, .safe { color: var(--ok); }
+.bad, .danger { color: var(--fail); }
 .warn { color: var(--warn); }
-.safe { color: var(--ok); }
-.danger { color: var(--fail); }
 
-/* Full log mode (?log=1) */
+/* ---------------------------------------------------------
+   Full log mode (?log=1)
+   --------------------------------------------------------- */
 #wrap {
   display: none;
   width: 100%;
-  max-width: 960px;
+  max-width: 920px;
   position: relative;
   z-index: 1;
 }
@@ -487,38 +558,50 @@ body.log #wrap {
 
 body.log #state {
   font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+/* log bar actions sit inline, not full-width grid */
+body.log .b64x-log-bar .b64x-actions {
+  display: flex;
+  gap: 8px;
+}
+body.log .b64x-log-bar .b64x-btn-primary {
+  grid-column: auto;
 }
 
 body.log #out {
   display: block;
   white-space: pre-wrap;
   font: 12px/1.6 var(--font-mono);
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: 14px;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   padding: 16px;
   max-height: calc(100vh - 110px);
   overflow-y: auto;
-  color: var(--text);
+  color: var(--muted);
 }
 
-@keyframes b64x-spin {
-  to { transform: rotate(360deg); }
+/* ---------------------------------------------------------
+   Animation — single restrained cue
+   --------------------------------------------------------- */
+@keyframes b64x-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
-@keyframes b64x-pulse {
-  0%, 100% { transform: scale(0.92); opacity: 0.5; }
-  50% { transform: scale(1.06); opacity: 0.9; }
+@media (prefers-reduced-motion: reduce) {
+  .b64x-orb-core { animation: none; }
 }
 
-@media (max-width: 480px) {
-  .b64x-card {
-    padding: 22px 18px 20px;
-  }
-  .b64x-steps {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* ---------------------------------------------------------
+   Responsive — TV & small screens
+   --------------------------------------------------------- */
+@media (max-width: 420px) {
+  .b64x-steps { grid-template-columns: repeat(2, 1fr); }
 }
