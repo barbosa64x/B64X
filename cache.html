@@ -38,6 +38,7 @@
         var desc = document.getElementById("msgs");
         var bar = document.getElementById("cache-bar");
         if (cacheMascot) cacheMascot.setExpression("feliz");
+        document.body.dataset.reaction = "feliz";
         document.body.classList.add("done");
         if (bar) bar.style.width = "100%";
         setTimeout(function () {
@@ -56,8 +57,11 @@
       }
     </script>
   </head>
-  <body>
-    <main class="b64x-shell">
+  <body class="b64x-stage" data-reaction="pensando">
+    <div class="b64x-stage-glow-a"></div>
+    <div class="b64x-stage-glow-b"></div>
+
+    <main class="b64x-shell b64x-shell--borderless">
       <section class="b64x-card">
         <header class="b64x-header">
           <div class="b64x-brand-wrap">
