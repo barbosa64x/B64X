@@ -797,11 +797,15 @@ body.fail .b64x-stage-actions,
 
 .b64x-stage-link {
   display: inline-block;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
   background: none;
   border: none;
   margin: 0;
   padding: 0 0 1px;
   font: inherit;
+  text-align: left;
   cursor: pointer;
   color: rgba(245, 247, 250, 0.5);
   font-size: 12px;
