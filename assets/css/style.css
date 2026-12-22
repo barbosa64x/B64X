@@ -780,7 +780,6 @@ body.fail .b64x-stage-progress-bar { background: var(--fail); }
   gap: 16px;
   margin-top: 6px;
 }
-body.done .b64x-stage-actions,
 body.fail .b64x-stage-actions {
   display: flex;
 }
