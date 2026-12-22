@@ -291,7 +291,7 @@
           }
           if (stageEl) stageEl.textContent = "Interrompido";
           if (titleEl) titleEl.textContent = "Exploit não concluído";
-          if (descEl) descEl.textContent = "Reinicie o console ou abra o Modo Log";
+          if (descEl) descEl.textContent = "Reinicie o console ou abra o Log";
         }
       },
     };
