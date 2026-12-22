@@ -129,6 +129,35 @@
     applyBadge(badgeEl, fw, params.get("force") === "1");
     enableActionNavigation();
 
+    var mascotEl = document.getElementById("b64x-mascot");
+    var mascot = window.B64XMascot && mascotEl
+      ? window.B64XMascot.mount(mascotEl, {
+          expression: "pensando",
+          colorA: "#4fa8ff",
+          colorB: "#2a6ebd",
+          size: 104,
+        })
+      : null;
+    var confirmTimer = null;
+    function mascotReact(name) {
+      if (!mascot) return;
+      if (confirmTimer) {
+        clearTimeout(confirmTimer);
+        confirmTimer = null;
+      }
+      mascot.setExpression(name);
+      document.body.dataset.reaction = name;
+    }
+    function mascotStepDone() {
+      if (!mascot) return;
+      mascotReact("confirmado");
+      confirmTimer = setTimeout(function () {
+        mascot.setExpression("pensando");
+        document.body.dataset.reaction = "pensando";
+        confirmTimer = null;
+      }, 900);
+    }
+
     if (copyBtn && outEl) {
       copyBtn.addEventListener("click", function () {
         copyText(outEl.textContent || "").then(function (ok) {
@@ -163,6 +192,7 @@
       var order = ["webkit", "mem", "kernel", "payload"];
       var idx = order.indexOf(activeKey);
       if (idx < currentStage && activeKey !== "fail") return;
+      if (idx > currentStage) mascotStepDone();
       if (idx >= 0) currentStage = idx;
 
       for (var i = 0; i < order.length; i++) {
@@ -200,6 +230,7 @@
     window.b64xUI = {
       onState: function (text, cls) {
         if (cls === "bad") {
+          mascotReact("preocupado");
           stopTimer();
           if (titleEl) titleEl.textContent = "Falha na execução";
           if (descEl) descEl.textContent = text || "Reinicie o console";
@@ -226,6 +257,7 @@
         } else if (tag === "PAYLOAD-MAP" || tag === "PAYLOAD-COPY" || tag === "PAYLOAD-RUN") {
           setStep("payload", 94, "Carregando GoldHEN...", "Iniciando payload na memória", "Etapa 4 de 4");
         } else if (tag === "PAYLOAD-RUNNING") {
+          mascotReact("feliz");
           stopTimer();
           setStep("payload", 100, "GoldHEN Carregado!", "Tudo pronto — bom jogo", "Concluído");
           if (steps.payload) {
@@ -233,6 +265,7 @@
             steps.payload.classList.add("done");
           }
         } else if (tag === "THREW") {
+          mascotReact("preocupado");
           stopTimer();
           if (titleEl) titleEl.textContent = "Erro durante o exploit";
           if (descEl) descEl.textContent = "Reinicie o console e tente novamente";
@@ -242,12 +275,14 @@
       onFinish: function (ok) {
         stopTimer();
         if (ok) {
+          mascotReact("feliz");
           setStep("payload", 100, "GoldHEN Ativo!", "Exploit concluído com sucesso", "Concluído");
           if (steps.payload) {
             steps.payload.classList.remove("active");
             steps.payload.classList.add("done");
           }
         } else {
+          mascotReact("preocupado");
           var order = ["webkit", "mem", "kernel", "payload"];
           var active = steps[order[currentStage]];
           if (active) {
@@ -256,7 +291,7 @@
           }
           if (stageEl) stageEl.textContent = "Interrompido";
           if (titleEl) titleEl.textContent = "Exploit não concluído";
-          if (descEl) descEl.textContent = "Reinicie o console ou abra o Modo Log";
+          if (descEl) descEl.textContent = "Reinicie o console ou abra o Log";
         }
       },
     };

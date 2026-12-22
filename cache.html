@@ -5,10 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>B64X // Instalando Cache</title>
     <link rel="stylesheet" href="assets/css/style.css" />
+    <script src="assets/js/b64x-mascot.js"></script>
     <script>
       history.replaceState(null, null, "index.html");
       var histlength = history.length;
       history.go(-histlength);
+
+      var cacheMascot = null;
+      window.addEventListener("DOMContentLoaded", function () {
+        var el = document.getElementById("b64x-mascot");
+        if (window.B64XMascot && el) {
+          cacheMascot = window.B64XMascot.mount(el, {
+            expression: "pensando",
+            colorA: "#5b91f5",
+            colorB: "#2a6ebd",
+            size: 44,
+          });
+        }
+      });
 
       function DLProgress(e) {
         if (!e || !e.total) return;
@@ -23,6 +37,7 @@
         var title = document.getElementById("cache-title");
         var desc = document.getElementById("msgs");
         var bar = document.getElementById("cache-bar");
+        if (cacheMascot) cacheMascot.setExpression("feliz");
         document.body.classList.add("done");
         if (bar) bar.style.width = "100%";
         setTimeout(function () {
@@ -56,11 +71,7 @@
         </header>
 
         <div class="b64x-hero">
-          <div class="b64x-orb">
-            <div class="b64x-orb-ring"></div>
-            <div class="b64x-orb-pulse"></div>
-            <div class="b64x-orb-core"></div>
-          </div>
+          <div id="b64x-mascot" class="b64x-mascot-wrap"></div>
           <div class="b64x-hero-text">
             <div id="cache-title" class="b64x-status-title">Preparando B64X Offline</div>
             <div id="msgs" class="b64x-status-desc">Iniciando download dos arquivos...</div>
