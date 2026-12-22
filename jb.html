@@ -6,62 +6,72 @@
     <title>B64X // PS4 Exploit</title>
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
-  <body>
-    <main class="b64x-shell">
-      <section class="b64x-card">
-        <header class="b64x-header">
-          <div class="b64x-brand-wrap">
-            <h1 class="b64x-brand">B64<span>X</span></h1>
-            <p class="b64x-subtitle">PS4 Jailbreak + GoldHEN</p>
-          </div>
-          <div id="fw-badge" class="b64x-badge">
-            <span class="b64x-dot"></span>
-            <span>Carregando...</span>
-          </div>
-        </header>
+  <body class="b64x-stage" data-reaction="pensando">
+    <div class="b64x-stage-glow-a"></div>
+    <div class="b64x-stage-glow-b"></div>
 
-        <div class="b64x-hero">
-          <div id="b64x-mascot" class="b64x-mascot-wrap"></div>
-          <div class="b64x-hero-text">
-            <div id="ui-title" class="b64x-status-title">Inicializando B64X...</div>
-            <div id="ui-desc" class="b64x-status-desc">Preparando estágio WebKit</div>
-          </div>
+    <main class="b64x-stage-content">
+      <div id="b64x-mascot" class="b64x-mascot-wrap"></div>
+
+      <div class="b64x-stage-text">
+        <div id="ui-title" class="b64x-stage-title">Inicializando B64X...</div>
+        <div id="ui-desc" class="b64x-stage-subtitle">Preparando estágio WebKit</div>
+      </div>
+
+      <div class="b64x-stage-progress">
+        <div id="ui-bar" class="b64x-stage-progress-bar" style="width: 10%"></div>
+      </div>
+
+      <div class="b64x-stage-steps">
+        <div id="step-webkit" class="b64x-stage-step active">
+          <span class="b64x-stage-dot">
+            <svg class="ico-done" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#30d158" stroke-width="3.2" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7" /></svg>
+            <span class="ico-active" aria-hidden="true"></span>
+            <svg class="ico-fail" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#ff4d4d" stroke-width="3.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <span class="ico-pending" aria-hidden="true"></span>
+          </span>
+          <span class="b64x-stage-step-label">WebKit</span>
         </div>
-
-        <div class="b64x-progress-wrap">
-          <div id="ui-bar" class="b64x-progress-bar" style="width: 10%"></div>
+        <div id="step-mem" class="b64x-stage-step">
+          <span class="b64x-stage-dot">
+            <svg class="ico-done" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#30d158" stroke-width="3.2" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7" /></svg>
+            <span class="ico-active" aria-hidden="true"></span>
+            <svg class="ico-fail" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#ff4d4d" stroke-width="3.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <span class="ico-pending" aria-hidden="true"></span>
+          </span>
+          <span class="b64x-stage-step-label">Memória</span>
         </div>
-
-        <div class="b64x-meta-row">
-          <span id="ui-stage-label">Etapa 1 de 4</span>
-          <span id="ui-timer">0.0s</span>
+        <div id="step-kernel" class="b64x-stage-step">
+          <span class="b64x-stage-dot">
+            <svg class="ico-done" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#30d158" stroke-width="3.2" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7" /></svg>
+            <span class="ico-active" aria-hidden="true"></span>
+            <svg class="ico-fail" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#ff4d4d" stroke-width="3.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <span class="ico-pending" aria-hidden="true"></span>
+          </span>
+          <span class="b64x-stage-step-label">Kernel</span>
         </div>
-
-        <div class="b64x-steps">
-          <div id="step-webkit" class="b64x-step active">1 · WebKit</div>
-          <div id="step-mem" class="b64x-step">2 · Memória</div>
-          <div id="step-kernel" class="b64x-step">3 · Kernel</div>
-          <div id="step-payload" class="b64x-step">4 · GoldHEN</div>
+        <div id="step-payload" class="b64x-stage-step">
+          <span class="b64x-stage-dot">
+            <svg class="ico-done" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#30d158" stroke-width="3.2" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7" /></svg>
+            <span class="ico-active" aria-hidden="true"></span>
+            <svg class="ico-fail" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#ff4d4d" stroke-width="3.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <span class="ico-pending" aria-hidden="true"></span>
+          </span>
+          <span class="b64x-stage-step-label">GoldHEN</span>
         </div>
+      </div>
 
-        <div class="b64x-actions">
-          <a href="jb.html" class="b64x-btn b64x-btn-primary">Tentar Novamente</a>
-          <a href="jb.html?log=1" class="b64x-btn">Modo Log</a>
-          <a href="index.html?auto=0" class="b64x-btn">Início</a>
-        </div>
+      <div class="b64x-stage-footnote">Funciona offline</div>
 
-        <div class="b64x-hint">
-          <kbd>L</kbd> log
-          <span>&middot;</span>
-          <kbd>R</kbd> reiniciar
-          <span>&middot;</span>
-          <kbd>H</kbd> início
-        </div>
-      </section>
+      <div class="b64x-stage-actions">
+        <a href="jb.html" class="b64x-stage-link">Tentar novamente</a>
+        <a href="jb.html?log=1" class="b64x-stage-link">Modo log</a>
+        <a href="index.html?auto=0" class="b64x-stage-link">Início</a>
+      </div>
 
-      <footer class="b64x-footer">
-        <strong>B64X</strong> &middot; by <strong>barbosa64x</strong> &middot; core by mansoor0x
-      </footer>
+      <span id="ui-stage-label" hidden></span>
+      <span id="ui-timer" hidden></span>
+      <span id="fw-badge" hidden></span>
     </main>
 
     <div id="wrap">

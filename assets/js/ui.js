@@ -133,9 +133,9 @@
     var mascot = window.B64XMascot && mascotEl
       ? window.B64XMascot.mount(mascotEl, {
           expression: "pensando",
-          colorA: "#5b91f5",
+          colorA: "#4fa8ff",
           colorB: "#2a6ebd",
-          size: 44,
+          size: 104,
         })
       : null;
     var confirmTimer = null;
@@ -146,12 +146,14 @@
         confirmTimer = null;
       }
       mascot.setExpression(name);
+      document.body.dataset.reaction = name;
     }
     function mascotStepDone() {
       if (!mascot) return;
       mascotReact("confirmado");
       confirmTimer = setTimeout(function () {
         mascot.setExpression("pensando");
+        document.body.dataset.reaction = "pensando";
         confirmTimer = null;
       }, 900);
     }
