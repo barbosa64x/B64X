@@ -128,6 +128,16 @@ body::before {
 body.done .b64x-card::before { background: var(--ok); }
 body.fail .b64x-card::before { background: var(--fail); }
 
+/* Borderless variant — same card content, floating on the native PS4-style
+   gradient backdrop instead of a boxed panel (index.html / cache.html). */
+.b64x-shell--borderless .b64x-card {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 32px 4px 8px;
+}
+.b64x-shell--borderless .b64x-card::before { display: none; }
+
 /* ---------------------------------------------------------
    Header
    --------------------------------------------------------- */
@@ -798,9 +808,9 @@ body.fail .b64x-stage-actions {
   border-color: rgba(245, 247, 250, 0.5);
 }
 
-.b64x-stage #fw-badge,
-.b64x-stage #ui-stage-label,
-.b64x-stage #ui-timer {
+.b64x-stage-content #fw-badge,
+.b64x-stage-content #ui-stage-label,
+.b64x-stage-content #ui-timer {
   display: none !important;
 }
 

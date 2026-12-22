@@ -11,8 +11,11 @@
       }
     </script>
   </head>
-  <body>
-    <main class="b64x-shell">
+  <body class="b64x-stage" data-reaction="pensando">
+    <div class="b64x-stage-glow-a"></div>
+    <div class="b64x-stage-glow-b"></div>
+
+    <main class="b64x-shell b64x-shell--borderless">
       <section class="b64x-card">
         <header class="b64x-header">
           <div class="b64x-brand-wrap">
@@ -96,6 +99,11 @@
               size: 44,
             })
           : null;
+        function mascotReact(name) {
+          if (!mascot) return;
+          mascot.setExpression(name);
+          document.body.dataset.reaction = name;
+        }
 
         function print(msg, cls) {
           var span = document.createElement("span");
@@ -148,7 +156,7 @@
 
         function go() {
           cancelCountdown();
-          if (mascot) mascot.setExpression("feliz");
+          mascotReact("feliz");
           setHeader("Iniciando B64X...", "Carregando runner do exploit", 100);
           print("carregando exploit...", "warn");
           location.replace(target);
@@ -231,7 +239,7 @@
         }
 
         if (!supported) {
-          if (mascot) mascot.setExpression("preocupado");
+          mascotReact("preocupado");
           document.body.classList.add("fail");
           if (cacheLabelEl) cacheLabelEl.textContent = "Firmware fora da lista padrão";
           setHeader(
@@ -282,7 +290,7 @@
             }
           }, false);
           ac.addEventListener("cached", function () {
-            if (mascot) mascot.setExpression("confirmado");
+            mascotReact("confirmado");
             document.body.classList.add("done");
             if (cacheLabelEl) cacheLabelEl.textContent = "Cache: instalado";
             setHeader("Cache instalado!", "Clique em Executar Agora ou pressione X", 100);
@@ -291,7 +299,7 @@
           }, false);
           ac.addEventListener("updateready", function () {
             try { ac.swapCache(); } catch (e) {}
-            if (mascot) mascot.setExpression("confirmado");
+            mascotReact("confirmado");
             document.body.classList.add("done");
             if (cacheLabelEl) cacheLabelEl.textContent = "Cache: atualização pronta";
             setHeader("Atualização pronta!", "Toque ou pressione X para recarregar", 100);
@@ -306,7 +314,7 @@
             scheduleGo("Iniciando em");
           }, false);
           ac.addEventListener("error", function () {
-            if (mascot) mascot.setExpression("alerta");
+            mascotReact("alerta");
             if (cacheLabelEl) cacheLabelEl.textContent = "Cache: indisponível";
             setHeader("Cache indisponível", "Clique em Executar Agora para rodar online", 60);
             print("cache indisponivel", "warn");
