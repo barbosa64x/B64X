@@ -790,16 +790,23 @@ body.fail .b64x-stage-progress-bar { background: var(--fail); }
   gap: 16px;
   margin-top: 6px;
 }
-body.fail .b64x-stage-actions {
+body.fail .b64x-stage-actions,
+.b64x-stage-actions.is-visible {
   display: flex;
 }
 
 .b64x-stage-link {
+  display: inline-block;
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 0 0 1px;
+  font: inherit;
+  cursor: pointer;
   color: rgba(245, 247, 250, 0.5);
   font-size: 12px;
   text-decoration: none;
   border-bottom: 1px solid rgba(245, 247, 250, 0.2);
-  padding-bottom: 1px;
   transition: color 0.16s, border-color 0.16s;
 }
 .b64x-stage-link:hover,
@@ -810,7 +817,9 @@ body.fail .b64x-stage-actions {
 
 .b64x-stage-content #fw-badge,
 .b64x-stage-content #ui-stage-label,
-.b64x-stage-content #ui-timer {
+.b64x-stage-content #ui-timer,
+.b64x-stage-content #cache-label,
+.b64x-stage-content #console {
   display: none !important;
 }
 
